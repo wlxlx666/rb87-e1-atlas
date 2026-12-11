@@ -44,7 +44,7 @@ def check():
                         page.select_option('#metric',metric)
                         text=page.locator('#transitionLabels').text_content()
                         assert ('|D| =' in text)==(metric in ['dipole','both','all'])
-                        assert ('A =' in text)==(metric in ['rate','both','all'])
+                        assert ('γ =' in text)==(metric in ['rate','both','all'])
                         if metric in ['dipole','both','all']:
                             assert ('1 D₂' if unit=='D2' else '5.9783 ea₀') in text
             page.select_option('#metric','both');page.select_option('#axis','E')
@@ -73,7 +73,7 @@ def check():
             rows=list(csv.DictReader(io.StringIO(Path(dl.value.path()).read_text(encoding='utf-8-sig'))))
             assert len(rows)==1 and rows[0]['upper']=='5P3/2'
             with page.expect_download() as dl:page.click('#exportSvg')
-            assert '3.8113e+7' in Path(dl.value.path()).read_text()
+            assert '2π × 6.0659e+6 Hz' in Path(dl.value.path()).read_text(encoding='utf-8')
             page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(out/'desktop.png'),full_page=True)
             # Malformed link fields cannot introduce invalid options or numbers.
             phone.goto(base+'?grp=bad&metric=invalid&min=NaN&max=-1&transition=missing')

@@ -51,15 +51,18 @@ function dipole(t) {
     ? `${format(t.dipole_ratio_to_D2)} D₂`
     : `${format(t.dipole_matrix_element_au)} ea₀`;
 }
+// γ = A = 2π × (A/2π), so the bracketed number is the rate in Hz.
+const gammaHz = t => t.einstein_A_s_1/(2*Math.PI);
+const gamma = t => `2π × ${scientific(gammaHz(t))} Hz`;
 function parameterLines(t) {
   const m = $('metric').value, lines = [];
   if (m === 'wavelength' || m === 'all') lines.push(`λ = ${format(t.lambda_nm, t.quality === 'estimated' ? 5 : 7)} nm`);
   if (['dipole', 'both', 'all'].includes(m)) lines.push(`|D| = ${dipole(t)}`);
-  if (['rate', 'both', 'all'].includes(m)) lines.push(`A = ${scientific(t.einstein_A_s_1)} s⁻¹`);
+  if (['rate', 'both', 'all'].includes(m)) lines.push(`γ = ${gamma(t)}`);
   return lines;
 }
 function tooltip(t) {
-  return `${t.upper} → ${t.lower}\nλ = ${format(t.lambda_nm,8)} nm\n|D| = ${dipole(t)}\nA = ${scientific(t.einstein_A_s_1)} s⁻¹\n${sourceLabel(t)}`;
+  return `${t.upper} → ${t.lower}\nλ = ${format(t.lambda_nm,8)} nm\n|D| = ${dipole(t)}\nγ = ${gamma(t)}\n${sourceLabel(t)}`;
 }
 function nearestTransition(event) {
   const matrix=$('plot').getScreenCTM();
@@ -153,14 +156,14 @@ function draw() {
   }
   $('count').textContent=`当前显示 ${visible.length} / ${T.length} 条跃迁${min>max?'；最小波长大于最大波长':''}。图上标签随参数选择切换；点击表格行可定位详情。`;
   const d2=T.find(t=>t.lower==='5S1/2'&&t.upper==='5P3/2').dipole_matrix_element_au;
-  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。A 为高能级 → 低能级的单通道自发辐射速率。`;
+  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。γ = 2π × (A/2π) 为高能级 → 低能级的单通道自发辐射速率，括号内单位 Hz。`;
   drawTable(); drawDetail(); rememberView();
 }
 function drawTable() {
   const metric=$('metric').value;
   const cols=[['低能级',t=>t.lower],['高能级',t=>t.upper],['真空波长 / nm',t=>format(t.lambda_nm,t.quality==='estimated'?5:8)],['频率 / GHz',t=>format(t.frequency_GHz,7)]];
   if (['dipole','both','all'].includes(metric)) cols.push([$('dipoleUnit').value==='D2'?'|D| / D₂':'|D| / ea₀',t=>format($('dipoleUnit').value==='D2'?t.dipole_ratio_to_D2:t.dipole_matrix_element_au)]);
-  if (['rate','both','all'].includes(metric)) cols.push(['Aᵤₗ / s⁻¹',t=>scientific(t.einstein_A_s_1)]);
+  if (['rate','both','all'].includes(metric)) cols.push(['γ / Hz',t=>`2π × ${scientific(gammaHz(t))}`]);
   cols.push(['偶极矩来源',sourceLabel],['能量来源',t=>t.quality==='estimated'?'含模型估算':'编录能级差']);
   $('tableHead').replaceChildren();
   const h=$('tableHead').insertRow();
@@ -181,13 +184,13 @@ function drawDetail() {
   const t=selected;
   const title=document.createElement('strong');title.textContent=`${t.upper} → ${t.lower}`;el.appendChild(title);
   const grid=document.createElement('div');grid.className='detail-grid';
-  for (const str of [`λ = ${format(t.lambda_nm,8)} nm`,`|D| = ${dipole(t)}`,`Aᵤₗ = ${scientific(t.einstein_A_s_1)} s⁻¹`]) {const span=document.createElement('span');span.textContent=str;grid.appendChild(span);} el.appendChild(grid);
+  for (const str of [`λ = ${format(t.lambda_nm,8)} nm`,`|D| = ${dipole(t)}`,`γ = ${gamma(t)}`]) {const span=document.createElement('span');span.textContent=str;grid.appendChild(span);} el.appendChild(grid);
   const info=document.createElement('p');info.textContent=`${sourceLabel(t)}。${t.dipole_reference}。${t.dipole_source_comment}${t.dipole_uncertainty_au!==null?`；文献给出的 |D| 绝对误差估计：${format(t.dipole_uncertainty_au)} ea₀`: '；未提供可信的不确定度'}。`;el.appendChild(info);
   if (t.dipole_reference_doi) {
     const url=t.dipole_reference_doi.startsWith('http')?t.dipole_reference_doi:'https://doi.org/'+t.dipole_reference_doi;
     if (/^https?:\/\//.test(url)) {const a=document.createElement('a');a.href=url;a.textContent='查看文献';a.target='_blank';a.rel='noopener';el.appendChild(a);}
   }
-  const note=document.createElement('p');note.className='note';note.textContent=`能量审计：${t.audit_status}。A 使用原图波长和上述 |D| 计算；未包含黑体辐射、超精细分支和介质环境修正。`;el.appendChild(note);
+  const note=document.createElement('p');note.className='note';note.textContent=`能量审计：${t.audit_status}。γ 使用原图波长和上述 |D| 计算；未包含黑体辐射、超精细分支和介质环境修正。`;el.appendChild(note);
 }
 for (const id of ['grp','lev','axis','metric','dipoleUnit','labels']) $(id).addEventListener('change',draw);
 // Update while typing, so leaving a wavelength field does not replace a row
@@ -227,7 +230,7 @@ $('exportSvg').onclick=()=>{
   const copy=$('plot').cloneNode(true);copy.setAttribute('xmlns',NS);
   copy.setAttribute('width','1580');copy.setAttribute('height','800');copy.setAttribute('font-family','system-ui, sans-serif');
   copy.style.background='white';
-  const footer=document.createElementNS(NS,'text');footer.setAttribute('x','20');footer.setAttribute('y','778');footer.setAttribute('font-size','12');footer.textContent=`${$('grp').selectedOptions[0].text} · ${$('lev').selectedOptions[0].text} · ${$('metric').selectedOptions[0].text} · ${visible.length} 条跃迁；A: s⁻¹，|D|: ${$('dipoleUnit').value==='D2'?'D₂':'ea₀'}`;copy.appendChild(footer);
+  const footer=document.createElementNS(NS,'text');footer.setAttribute('x','20');footer.setAttribute('y','778');footer.setAttribute('font-size','12');footer.textContent=`${$('grp').selectedOptions[0].text} · ${$('lev').selectedOptions[0].text} · ${$('metric').selectedOptions[0].text} · ${visible.length} 条跃迁；γ: 2π × Hz，|D|: ${$('dipoleUnit').value==='D2'?'D₂':'ea₀'}`;copy.appendChild(footer);
   download(new XMLSerializer().serializeToString(copy),'Rb87_n8_E1_current.svg','image/svg+xml;charset=utf-8');
 };
 draw();

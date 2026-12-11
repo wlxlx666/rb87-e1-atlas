@@ -116,7 +116,7 @@ td.num{font-variant-numeric:tabular-nums}
 <label>跃迁系列<select id="grp"></select></label>
 <label>选定能级<select id="lev"></select></label>
 <label>纵轴<select id="axis"><option value="E">真实能量 / cm⁻¹</option><option value="n">示意排列 / n</option></select></label>
-<label>显示跃迁参数<select id="metric"><option value="wavelength">真空波长 λ</option><option value="dipole">约化跃迁偶极矩 |D|</option><option value="rate">自发辐射速率 A</option><option value="both">偶极矩 + 辐射速率</option><option value="all" selected>波长 + 偶极矩 + 辐射速率</option><option value="none">不显示参数</option></select></label>
+<label>显示跃迁参数<select id="metric"><option value="wavelength">真空波长 λ</option><option value="dipole">约化跃迁偶极矩 |D|</option><option value="rate">自发辐射速率 γ</option><option value="both">偶极矩 + 辐射速率</option><option value="all" selected>波长 + 偶极矩 + 辐射速率</option><option value="none">不显示参数</option></select></label>
 <label>偶极矩单位<select id="dipoleUnit"><option value="au">ea₀</option><option value="D2" selected>D₂ = 1</option></select></label>
 <label>图上标签<select id="labels"><option value="auto">自动（≤12 条时全部）</option><option value="selected">仅选中跃迁</option><option value="all">全部跃迁</option><option value="off">隐藏</option></select></label>
 <label>真空波长范围 / nm<span class="range"><input id="min" type="number" min="0" step="any" placeholder="最小" aria-label="最小波长"><span>–</span><input id="max" type="number" min="0" step="any" placeholder="最大" aria-label="最大波长"></span></label>
@@ -142,8 +142,8 @@ td.num{font-variant-numeric:tabular-nums}
 </section>
 <details class="card" open><summary>定义、来源与适用范围</summary>
 <p>|D| = |⟨低能级 Jₗ ‖ er ‖ 高能级 Jᵤ⟩|，为 J 基底约化 E1 偶极矩的绝对值，单位 ea₀。D₂ 归一化使用同一数据集的 5S₁/₂ ↔ 5P₃/₂ 数值，具体基准见上方说明。</p>
-<p>Aᵤₗ = ω³ (ea₀)² |D|² / [3πε₀ℏc³(2Jᵤ+1)]，ω = 2πc/λ。A 表示真空中、零温度下从高能级到低能级的单个精细结构衰变通道，单位 s⁻¹；计算对终态磁子能级和光子偏振求和，并对初态磁子能级平均。它不是 A/2π，也不是高能级总衰减率。</p>
-<p class="note">能量与波长沿用原资料包：D1/D2 使用 ⁸⁷Rb 数据，其他编录能级主要为天然铷，18 个高角动量能级为原模型估算。偶极矩使用 ARC 3.8.0 收录的文献值或模型势数值积分；文献理论值和模型值均有单独标记。A 同时继承能量与偶极矩的不确定性。显示的小数位不代表测量准确度。图中未解析 F、mF、mJ 或偏振分量。</p>
+<p>γ = Aᵤₗ = ω³ (ea₀)² |D|² / [3πε₀ℏc³(2Jᵤ+1)]，ω = 2πc/λ。页面按 γ = 2π × (A/2π) 显示，括号内为 Hz。γ 表示真空中、零温度下从高能级到低能级的单个精细结构衰变通道；计算对终态磁子能级和光子偏振求和，并对初态磁子能级平均。它不是高能级总衰减率。</p>
+<p class="note">能量与波长沿用原资料包：D1/D2 使用 ⁸⁷Rb 数据，其他编录能级主要为天然铷，18 个高角动量能级为原模型估算。偶极矩使用 ARC 3.8.0 收录的文献值或模型势数值积分；文献理论值和模型值均有单独标记。γ 同时继承能量与偶极矩的不确定性。显示的小数位不代表测量准确度。图中未解析 F、mF、mJ 或偏振分量。</p>
 <p>计算接口与来源：<a href="https://arc-alkali-rydberg-calculator.readthedocs.io/en/latest/alkali_atom_functions.html">ARC 官方文档</a> · <a href="https://steck.us/alkalidata/">Steck D 线数据</a> · <a href="https://doi.org/10.1063/1.2035727">NIST Rb 编录</a>。逐条文献引用包含在选中详情及导出 CSV 中。</p>
 </details>
 </main><script>
@@ -201,15 +201,18 @@ function dipole(t) {
     ? `${format(t.dipole_ratio_to_D2)} D₂`
     : `${format(t.dipole_matrix_element_au)} ea₀`;
 }
+// γ = A = 2π × (A/2π), so the bracketed number is the rate in Hz.
+const gammaHz = t => t.einstein_A_s_1/(2*Math.PI);
+const gamma = t => `2π × ${scientific(gammaHz(t))} Hz`;
 function parameterLines(t) {
   const m = $('metric').value, lines = [];
   if (m === 'wavelength' || m === 'all') lines.push(`λ = ${format(t.lambda_nm, t.quality === 'estimated' ? 5 : 7)} nm`);
   if (['dipole', 'both', 'all'].includes(m)) lines.push(`|D| = ${dipole(t)}`);
-  if (['rate', 'both', 'all'].includes(m)) lines.push(`A = ${scientific(t.einstein_A_s_1)} s⁻¹`);
+  if (['rate', 'both', 'all'].includes(m)) lines.push(`γ = ${gamma(t)}`);
   return lines;
 }
 function tooltip(t) {
-  return `${t.upper} → ${t.lower}\nλ = ${format(t.lambda_nm,8)} nm\n|D| = ${dipole(t)}\nA = ${scientific(t.einstein_A_s_1)} s⁻¹\n${sourceLabel(t)}`;
+  return `${t.upper} → ${t.lower}\nλ = ${format(t.lambda_nm,8)} nm\n|D| = ${dipole(t)}\nγ = ${gamma(t)}\n${sourceLabel(t)}`;
 }
 function nearestTransition(event) {
   const matrix=$('plot').getScreenCTM();
@@ -303,14 +306,14 @@ function draw() {
   }
   $('count').textContent=`当前显示 ${visible.length} / ${T.length} 条跃迁${min>max?'；最小波长大于最大波长':''}。图上标签随参数选择切换；点击表格行可定位详情。`;
   const d2=T.find(t=>t.lower==='5S1/2'&&t.upper==='5P3/2').dipole_matrix_element_au;
-  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。A 为高能级 → 低能级的单通道自发辐射速率。`;
+  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。γ = 2π × (A/2π) 为高能级 → 低能级的单通道自发辐射速率，括号内单位 Hz。`;
   drawTable(); drawDetail(); rememberView();
 }
 function drawTable() {
   const metric=$('metric').value;
   const cols=[['低能级',t=>t.lower],['高能级',t=>t.upper],['真空波长 / nm',t=>format(t.lambda_nm,t.quality==='estimated'?5:8)],['频率 / GHz',t=>format(t.frequency_GHz,7)]];
   if (['dipole','both','all'].includes(metric)) cols.push([$('dipoleUnit').value==='D2'?'|D| / D₂':'|D| / ea₀',t=>format($('dipoleUnit').value==='D2'?t.dipole_ratio_to_D2:t.dipole_matrix_element_au)]);
-  if (['rate','both','all'].includes(metric)) cols.push(['Aᵤₗ / s⁻¹',t=>scientific(t.einstein_A_s_1)]);
+  if (['rate','both','all'].includes(metric)) cols.push(['γ / Hz',t=>`2π × ${scientific(gammaHz(t))}`]);
   cols.push(['偶极矩来源',sourceLabel],['能量来源',t=>t.quality==='estimated'?'含模型估算':'编录能级差']);
   $('tableHead').replaceChildren();
   const h=$('tableHead').insertRow();
@@ -331,13 +334,13 @@ function drawDetail() {
   const t=selected;
   const title=document.createElement('strong');title.textContent=`${t.upper} → ${t.lower}`;el.appendChild(title);
   const grid=document.createElement('div');grid.className='detail-grid';
-  for (const str of [`λ = ${format(t.lambda_nm,8)} nm`,`|D| = ${dipole(t)}`,`Aᵤₗ = ${scientific(t.einstein_A_s_1)} s⁻¹`]) {const span=document.createElement('span');span.textContent=str;grid.appendChild(span);} el.appendChild(grid);
+  for (const str of [`λ = ${format(t.lambda_nm,8)} nm`,`|D| = ${dipole(t)}`,`γ = ${gamma(t)}`]) {const span=document.createElement('span');span.textContent=str;grid.appendChild(span);} el.appendChild(grid);
   const info=document.createElement('p');info.textContent=`${sourceLabel(t)}。${t.dipole_reference}。${t.dipole_source_comment}${t.dipole_uncertainty_au!==null?`；文献给出的 |D| 绝对误差估计：${format(t.dipole_uncertainty_au)} ea₀`: '；未提供可信的不确定度'}。`;el.appendChild(info);
   if (t.dipole_reference_doi) {
     const url=t.dipole_reference_doi.startsWith('http')?t.dipole_reference_doi:'https://doi.org/'+t.dipole_reference_doi;
     if (/^https?:\/\//.test(url)) {const a=document.createElement('a');a.href=url;a.textContent='查看文献';a.target='_blank';a.rel='noopener';el.appendChild(a);}
   }
-  const note=document.createElement('p');note.className='note';note.textContent=`能量审计：${t.audit_status}。A 使用原图波长和上述 |D| 计算；未包含黑体辐射、超精细分支和介质环境修正。`;el.appendChild(note);
+  const note=document.createElement('p');note.className='note';note.textContent=`能量审计：${t.audit_status}。γ 使用原图波长和上述 |D| 计算；未包含黑体辐射、超精细分支和介质环境修正。`;el.appendChild(note);
 }
 for (const id of ['grp','lev','axis','metric','dipoleUnit','labels']) $(id).addEventListener('change',draw);
 // Update while typing, so leaving a wavelength field does not replace a row
@@ -377,7 +380,7 @@ $('exportSvg').onclick=()=>{
   const copy=$('plot').cloneNode(true);copy.setAttribute('xmlns',NS);
   copy.setAttribute('width','1580');copy.setAttribute('height','800');copy.setAttribute('font-family','system-ui, sans-serif');
   copy.style.background='white';
-  const footer=document.createElementNS(NS,'text');footer.setAttribute('x','20');footer.setAttribute('y','778');footer.setAttribute('font-size','12');footer.textContent=`${$('grp').selectedOptions[0].text} · ${$('lev').selectedOptions[0].text} · ${$('metric').selectedOptions[0].text} · ${visible.length} 条跃迁；A: s⁻¹，|D|: ${$('dipoleUnit').value==='D2'?'D₂':'ea₀'}`;copy.appendChild(footer);
+  const footer=document.createElementNS(NS,'text');footer.setAttribute('x','20');footer.setAttribute('y','778');footer.setAttribute('font-size','12');footer.textContent=`${$('grp').selectedOptions[0].text} · ${$('lev').selectedOptions[0].text} · ${$('metric').selectedOptions[0].text} · ${visible.length} 条跃迁；γ: 2π × Hz，|D|: ${$('dipoleUnit').value==='D2'?'D₂':'ea₀'}`;copy.appendChild(footer);
   download(new XMLSerializer().serializeToString(copy),'Rb87_n8_E1_current.svg','image/svg+xml;charset=utf-8');
 };
 draw();
