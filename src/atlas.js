@@ -51,8 +51,8 @@ function dipole(t) {
     ? `${format(t.dipole_ratio_to_D2)} D₂`
     : `${format(t.dipole_matrix_element_au)} ea₀`;
 }
-// γ = A = 2π × (A/2π), so the bracketed number is the rate in Hz.
-const gammaHz = t => t.einstein_A_s_1/(2*Math.PI);
+// The data tabulates γ/2π in Hz, so the bracketed number is the rate in Hz.
+const gammaHz = t => t.gamma_over_2pi_Hz;
 const gamma = t => `2π × ${scientific(gammaHz(t))} Hz`;
 function parameterLines(t) {
   const m = $('metric').value, lines = [];
@@ -156,7 +156,7 @@ function draw() {
   }
   $('count').textContent=`当前显示 ${visible.length} / ${T.length} 条跃迁${min>max?'；最小波长大于最大波长':''}。图上标签随参数选择切换；点击表格行可定位详情。`;
   const d2=T.find(t=>t.lower==='5S1/2'&&t.upper==='5P3/2').dipole_matrix_element_au;
-  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。γ = 2π × (A/2π) 为高能级 → 低能级的单通道自发辐射速率，括号内单位 Hz。`;
+  $('metricNote').textContent=`偶极矩采用 J 基底约化矩阵元的绝对值；D₂ 基准 = ${format(d2,7)} ea₀。γ = 2π × ν（ν = γ/2π，单位 Hz）为高能级 → 低能级的单通道自发辐射速率。`;
   drawTable(); drawDetail(); rememberView();
 }
 function drawTable() {

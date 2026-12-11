@@ -72,6 +72,7 @@ def check():
             with phone.expect_download() as dl:phone.click('#exportCsv')
             rows=list(csv.DictReader(io.StringIO(Path(dl.value.path()).read_text(encoding='utf-8-sig'))))
             assert len(rows)==1 and rows[0]['upper']=='5P3/2'
+            assert 'gamma_over_2pi_Hz' in rows[0] and 'einstein_A_s_1' not in rows[0]
             with page.expect_download() as dl:page.click('#exportSvg')
             assert '2π × 6.0659e+6 Hz' in Path(dl.value.path()).read_text(encoding='utf-8')
             page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(out/'desktop.png'),full_page=True)
