@@ -3,7 +3,7 @@ const L = DATA.levels, T = DATA.transitions;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const by = Object.fromEntries(L.map(a => [a.id, a]));
-let selected = null, visible = [];
+let selected = null, visible = [], plotSegments = [];
 const format = (n, digits=5) => Number.isFinite(n) ? Number(n.toPrecision(digits)).toString() : '未提供';
 const scientific = n => Number.isFinite(n) ? n.toExponential(4) : '未提供';
 const sourceNames = {literature_experiment:'文献实验值', literature_theory:'文献理论值', model:'ARC 模型积分'};
@@ -59,6 +59,37 @@ function parameterLines(t) {
 function tooltip(t) {
   return `${t.upper} → ${t.lower}\nλ = ${format(t.lambda_nm,8)} nm\n|D| = ${dipole(t)}\nA = ${scientific(t.einstein_A_s_1)} s⁻¹\n${sourceLabel(t)}`;
 }
+function nearestTransition(event) {
+  const matrix=$('plot').getScreenCTM();
+  if(!matrix)return null;
+  // Measure in screen pixels, so zoom, SVG scaling and horizontal scrolling
+  // do not change the amount of precision required to select a line.
+  const touch=(event.pointerType||lastPlotPointer)==='touch';
+  let distance=touch?18:8, nearest=null;
+  for(const {t,x1,y1,x2,y2} of plotSegments) {
+    const ax=matrix.a*x1+matrix.c*y1+matrix.e, ay=matrix.b*x1+matrix.d*y1+matrix.f;
+    const bx=matrix.a*x2+matrix.c*y2+matrix.e, by=matrix.b*x2+matrix.d*y2+matrix.f;
+    const dx=bx-ax, dy=by-ay, length=dx*dx+dy*dy;
+    const u=length?Math.max(0,Math.min(1,((event.clientX-ax)*dx+(event.clientY-ay)*dy)/length)):0;
+    const d=Math.hypot(event.clientX-ax-u*dx,event.clientY-ay-u*dy);
+    if(d<distance){distance=d;nearest=t;}
+  }
+  return nearest;
+}
+let lastPlotPointer='mouse';
+$('plot').addEventListener('pointerdown',event=>{lastPlotPointer=event.pointerType;});
+$('plot').addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch')return;
+  const t=nearestTransition(event);
+  $('plot').style.cursor=t?'pointer':'';
+});
+$('plot').addEventListener('pointerleave',()=>{$('plot').style.cursor='';});
+$('plot').addEventListener('click',event=>{
+  // Energy-level clicks retain their existing filtering behavior.
+  if(event.target.closest('#energyLevels'))return;
+  const t=nearestTransition(event);
+  if(t){selected=t;draw();}
+});
 function draw() {
   const g = $('grp').value, l = $('lev').value;
   const min = $('min').value === '' ? 0 : Number($('min').value);
@@ -67,6 +98,7 @@ function draw() {
     (l === 'all' || t.lower === l || t.upper === l) && t.lambda_nm >= min && t.lambda_nm <= max);
   if (!visible.includes(selected)) selected = null;
   const s = $('plot'); s.replaceChildren();
+  plotSegments=[];
   const add = (tag, attributes={}, text, parent=s) => {
     const e = document.createElementNS(NS,tag);
     Object.entries(attributes).forEach(([k,v]) => e.setAttribute(k,v));
@@ -95,9 +127,9 @@ function draw() {
   for (const t of ordered) {
     const a=by[t.lower],b=by[t.upper],on=t===selected;
     const line=add('line',{x1:x(a),x2:x(b),y1:y(a),y2:y(b),stroke:on?'#bd481d':t.quality==='estimated'?'#b57738':'#3978ac','stroke-width':on?3:1.2,opacity:on?1:0.43},undefined,links);
+    plotSegments.push({t,x1:x(a),y1:y(a),x2:x(b),y2:y(b)});
     add('title',{},tooltip(t),line);
     line.style.cursor='pointer';
-    line.onclick=()=>{selected=t;draw();};
     const mode=$('labels').value;
     const show=mode==='all'||(mode==='selected'&&on)||(mode==='auto'&&(on||visible.length<=12));
     if (show) {
