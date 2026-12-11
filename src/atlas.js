@@ -15,7 +15,7 @@ option('grp', 'all', '全部系列');
 [...new Set(T.map(t => t.group))].forEach(g => option('grp', g, g));
 option('lev', 'all', '全部能级');
 L.forEach(a => option('lev', a.id, a.id));
-const viewDefaults={grp:'S-P',lev:'all',axis:'E',metric:'all',dipoleUnit:'D2',labels:'auto',min:'',max:''};
+const viewDefaults={grp:'S-P',lev:'all',axis:'E',metric:'all',dipoleUnit:'D2',labels:'selected',min:'',max:''};
 // Selects fall back to their first option, so apply the defaults explicitly
 // before the URL is read.
 for (const [id,value] of Object.entries(viewDefaults)) if(id!=='min'&&id!=='max') $(id).value=value;

@@ -118,7 +118,7 @@ td.num{font-variant-numeric:tabular-nums}
 <label>纵轴<select id="axis"><option value="E">真实能量 / cm⁻¹</option><option value="n">示意排列 / n</option></select></label>
 <label>显示跃迁参数<select id="metric"><option value="wavelength">真空波长 λ</option><option value="dipole">约化跃迁偶极矩 |D|</option><option value="rate">自发辐射速率 γ</option><option value="both">偶极矩 + 辐射速率</option><option value="all" selected>波长 + 偶极矩 + 辐射速率</option><option value="none">不显示参数</option></select></label>
 <label>偶极矩单位<select id="dipoleUnit"><option value="au">ea₀</option><option value="D2" selected>D₂ = 1</option></select></label>
-<label>图上标签<select id="labels"><option value="auto">自动（≤12 条时全部）</option><option value="selected">仅选中跃迁</option><option value="all">全部跃迁</option><option value="off">隐藏</option></select></label>
+<label>图上标签<select id="labels"><option value="auto">自动（≤12 条时全部）</option><option value="selected" selected>仅选中跃迁</option><option value="all">全部跃迁</option><option value="off">隐藏</option></select></label>
 <label>真空波长范围 / nm<span class="range"><input id="min" type="number" min="0" step="any" placeholder="最小" aria-label="最小波长"><span>–</span><input id="max" type="number" min="0" step="any" placeholder="最大" aria-label="最大波长"></span></label>
 <div class="buttons"><button id="showQr">网站二维码</button><button id="copyView">复制当前视图链接</button><button id="clear">清除筛选</button><button id="exportCsv">导出当前 CSV</button><button id="exportSvg">保存当前 SVG</button></div>
 </div>
