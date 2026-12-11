@@ -78,7 +78,8 @@ def check():
             # Malformed link fields cannot introduce invalid options or numbers.
             phone.goto(base+'?grp=bad&metric=invalid&min=NaN&max=-1&transition=missing')
             assert phone.locator('#grp').input_value()=='S-P'
-            assert phone.locator('#metric').input_value()=='wavelength'
+            assert phone.locator('#metric').input_value()=='all'
+            assert phone.locator('#dipoleUnit').input_value()=='D2'
             assert phone.locator('#min').input_value()==''
             assert phone.locator('#max').input_value()==''
             assert phone.locator('#rows tr').count()==32
