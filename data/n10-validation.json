@@ -1,0 +1,30 @@
+{
+  "arc_version": "3.8.0",
+  "n_max": 10,
+  "levels": 88,
+  "transitions": 681,
+  "preserved_n8_levels": 52,
+  "preserved_n8_transitions": 287,
+  "added_levels": 36,
+  "added_transitions": 394,
+  "baseline_n8_semantic_sha256": "cb10af00395e919d6243f73dddf55850f6a9d59a1a12d57be0a374d3ca0d1c7d",
+  "nist_energy_file_sha256": "203df2558166aab1d8a8be3ab7385662cf185f64129cbb0d6d6c0758a6e73d09",
+  "new_energy_sources": {
+    "NIST": 10,
+    "model": 26
+  },
+  "new_dipole_sources": {
+    "model": 394
+  },
+  "max_relative_error_vs_ARC_frequency_adjusted": 1.5355207948192996e-15,
+  "energy_order_reversals_vs_arc": [],
+  "rate_storage": "gamma_over_2pi_Hz; existing gamma convention preserved",
+  "notes": [
+    "Only n=9,10 are added. All original n<=8 energy and transition records are unchanged.",
+    "New NIST energies come from ARC 3.8.0 bundled rb_NIST_level_data.ascii in eV, converted to cm^-1; natural Rb, not isotope-specific.",
+    "New levels without tabulated energies are ARC model estimates, not measured energies. No trusted uncertainty is claimed.",
+    "ARC G-state model uses equal energies for the two J components; this does not resolve their fine-structure splitting.",
+    "Frequency-adjusted rate agreement validates the calculation convention, not model accuracy.",
+    "Displayed gamma/2pi is a single fine-structure decay channel; not the total decay rate or total linewidth."
+  ]
+}

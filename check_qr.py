@@ -34,7 +34,7 @@ def check():
                 page=browser.new_page(viewport={'width':width,'height':900 if width>700 else 844})
                 page.on('pageerror',lambda err:errors.append(str(err)))
                 page.goto(base)
-                assert page.locator('#rows tr').count()==32
+                assert page.locator('#rows tr').count()==72
                 assert not page.locator('#qrDialog').is_visible()
                 page.click('#showQr')
                 assert page.locator('#qrDialog').is_visible()
@@ -54,7 +54,7 @@ def check():
                 assert not page.locator('#qrDialog').is_visible()
                 # Original controls remain usable after closing the QR dialog.
                 page.select_option('#metric','both')
-                assert '|D| / ea₀' in page.locator('#tableHead').inner_text()
+                assert '|D| / D₂' in page.locator('#tableHead').inner_text()
                 page.close()
             # Render and decode the vector download, independent of the PNG.
             page=browser.new_page(viewport={'width':1100,'height':1121},device_scale_factor=1)

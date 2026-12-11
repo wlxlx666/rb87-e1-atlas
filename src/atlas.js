@@ -3,6 +3,8 @@ const L = DATA.levels, T = DATA.transitions;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const by = Object.fromEntries(L.map(a => [a.id, a]));
+const maxN=Math.max(...L.map(a=>a.n)), minN=Math.min(...L.map(a=>a.n));
+const columns=Math.max(...L.map(a=>a.col))+1, plotWidth=110+(columns-1)*99+84;
 let selected = null, visible = [], plotSegments = [];
 const format = (n, digits=5) => Number.isFinite(n) ? Number(n.toPrecision(digits)).toString() : '未提供';
 const scientific = n => Number.isFinite(n) ? n.toExponential(4) : '未提供';
@@ -103,6 +105,8 @@ function draw() {
     (l === 'all' || t.lower === l || t.upper === l) && t.lambda_nm >= min && t.lambda_nm <= max);
   if (!visible.includes(selected)) selected = null;
   const s = $('plot'); s.replaceChildren();
+  s.setAttribute('viewBox',`0 0 ${plotWidth} 800`);
+  s.style.minWidth=`${Math.ceil(plotWidth*1200/1580)}px`;
   plotSegments=[];
   const add = (tag, attributes={}, text, parent=s) => {
     const e = document.createElementNS(NS,tag);
@@ -111,10 +115,10 @@ function draw() {
     parent.appendChild(e); return e;
   };
   const x = a => 110+a.col*99;
-  const y = a => $('axis').value === 'E' ? 720-a.E/33691*620 : 720-(a.n-4)*145;
-  add('title', {}, 'Rb n≤8 能级与 E1 跃迁');
+  const y = a => $('axis').value === 'E' ? 720-a.E/33691*620 : 720-(a.n-minN)*620/(maxN-minN);
+  add('title', {}, `Rb n≤${maxN} 能级与 E1 跃迁`);
   add('text', {x:12,y:26,'font-size':12,fill:'#52677c'}, $('axis').value === 'E' ? 'E / cm⁻¹' : '按 n 示意');
-  for (let col=0;col<15;col++) {
+  for (let col=0;col<columns;col++) {
     const a=L.find(a=>a.col===col);
     add('rect',{x:x(a)-47,y:60,width:94,height:680,fill:col%2?'#f6f8fb':'#edf2f8'});
     add('text',{x:x(a),y:47,'text-anchor':'middle','font-size':15,'font-weight':600},a.id.replace(/^\d+/,''));
@@ -123,7 +127,7 @@ function draw() {
     for (let energy=0;energy<=30000;energy+=5000) {
       const yy=y({E:energy});
       add('text',{x:60,y:yy+4,'text-anchor':'end','font-size':11,fill:'#637589'},String(energy));
-      add('line',{x1:67,x2:1550,y1:yy,y2:yy,stroke:'#dce5ef','stroke-dasharray':'3 5'});
+      add('line',{x1:67,x2:plotWidth-30,y1:yy,y2:yy,stroke:'#dce5ef','stroke-dasharray':'3 5'});
     }
   }
   const links=add('g',{id:'transitionLinks'}), levelLayer=add('g',{id:'energyLevels'}), labelLayer=add('g',{id:'transitionLabels'});
@@ -224,13 +228,13 @@ function download(text,name,type) {
 $('exportCsv').onclick=()=>{
   const cols=Object.keys(T[0]);
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-  download('\ufeff'+[cols.map(quote).join(','),...visible.map(t=>cols.map(k=>quote(t[k])).join(','))].join('\r\n'),'Rb87_n8_E1_filtered.csv','text/csv;charset=utf-8');
+  download('\ufeff'+[cols.map(quote).join(','),...visible.map(t=>cols.map(k=>quote(t[k])).join(','))].join('\r\n'),`Rb87_n${maxN}_E1_filtered.csv`,'text/csv;charset=utf-8');
 };
 $('exportSvg').onclick=()=>{
   const copy=$('plot').cloneNode(true);copy.setAttribute('xmlns',NS);
-  copy.setAttribute('width','1580');copy.setAttribute('height','800');copy.setAttribute('font-family','system-ui, sans-serif');
+  copy.setAttribute('width',String(plotWidth));copy.setAttribute('height','800');copy.setAttribute('font-family','system-ui, sans-serif');
   copy.style.background='white';
   const footer=document.createElementNS(NS,'text');footer.setAttribute('x','20');footer.setAttribute('y','778');footer.setAttribute('font-size','12');footer.textContent=`${$('grp').selectedOptions[0].text} · ${$('lev').selectedOptions[0].text} · ${$('metric').selectedOptions[0].text} · ${visible.length} 条跃迁；γ: 2π × Hz，|D|: ${$('dipoleUnit').value==='D2'?'D₂':'ea₀'}`;copy.appendChild(footer);
-  download(new XMLSerializer().serializeToString(copy),'Rb87_n8_E1_current.svg','image/svg+xml;charset=utf-8');
+  download(new XMLSerializer().serializeToString(copy),`Rb87_n${maxN}_E1_current.svg`,'image/svg+xml;charset=utf-8');
 };
 draw();

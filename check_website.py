@@ -29,9 +29,9 @@ def check():
             context.on('page',lambda page:page.on('pageerror',lambda err:errors.append(str(err))))
             page=context.new_page()
             response=page.goto(base);assert response.status==200
-            assert page.locator('#rows tr').count()==32
+            assert page.locator('#rows tr').count()==72
             page.select_option('#grp','all')
-            assert page.locator('#rows tr').count()==287
+            assert page.locator('#rows tr').count()==681
             page.fill('#min','779');page.fill('#max','781')
             assert page.locator('#rows tr').count()==1
             page.locator('#rows tr').click()
@@ -83,10 +83,10 @@ def check():
             assert phone.locator('#dipoleUnit').input_value()=='D2'
             assert phone.locator('#min').input_value()==''
             assert phone.locator('#max').input_value()==''
-            assert phone.locator('#rows tr').count()==32
+            assert phone.locator('#rows tr').count()==72
             phone.select_option('#grp','all');phone.fill('#min','900');phone.fill('#max','800')
             assert phone.locator('#rows tr').count()==0
-            phone.click('#clear');assert phone.locator('#rows tr').count()==287
+            phone.click('#clear');assert phone.locator('#rows tr').count()==681
             assert not errors,errors
             browser.close()
             result={'passed':True,'parameter_combinations':24,'viewport_widths':[1440,390],

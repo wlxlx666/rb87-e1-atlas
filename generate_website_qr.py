@@ -37,7 +37,7 @@ def generate():
         for x,on in enumerate(row):
             if on:
                 draw.rectangle((left+x*module,top+y*module,left+(x+1)*module-1,top+(y+1)*module-1),fill='black')
-    text(footer,'n ≤ 8 · 能级、跃迁偶极矩与自发辐射速率',30)
+    text(footer,'n ≤ 10 · 能级、跃迁偶极矩与自发辐射速率',30)
     text(footer+68,URL,24,'#52677c')
     image.save(out/'rb87-website-qr.png')
     path=''.join(f'M{left+x*module} {top+y*module}h{module}v{module}h-{module}z'
@@ -49,7 +49,7 @@ def generate():
 <g font-family="Noto Sans CJK SC, system-ui, sans-serif" text-anchor="middle" dominant-baseline="middle">
 <text x="550" y="94" font-size="58" fill="#183047">{escape(TITLE)}</text>
 <text x="550" y="178" font-size="32" fill="#52677c">扫码打开网站 · 无需登录</text>
-<text x="550" y="{footer}" font-size="30" fill="#183047">n ≤ 8 · 能级、跃迁偶极矩与自发辐射速率</text>
+<text x="550" y="{footer}" font-size="30" fill="#183047">n ≤ 10 · 能级、跃迁偶极矩与自发辐射速率</text>
 <text x="550" y="{footer+68}" font-size="24" fill="#52677c">{escape(URL)}</text>
 </g><path d="{path}" fill="black" shape-rendering="crispEdges"/>
 </svg>'''
